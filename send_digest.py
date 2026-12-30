@@ -1,4 +1,5 @@
 import os
+import time
 import json
 import smtplib
 import urllib.parse
@@ -84,7 +85,7 @@ def generate_daily_extras():
   ]
 }}"""
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key={GEMINI_API_KEY}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"}
@@ -230,13 +231,17 @@ def send_email(html_body):
 
 
 def main():
-    sections = {
-        "real_estate_nat": fetch_google_news_rss("부동산 정책 OR 아파트 대출 규제", 3),
-        "real_estate_daegu": fetch_google_news_rss("대구 부동산 OR 대구 미분양 OR 대구 아파트", 2),
-        "economy": fetch_google_news_rss("코스피 OR 나스닥 OR 기준금리 OR 환율", 3),
-        "music": fetch_google_news_rss("아티스트 신보 OR 내한 공연 OR 음원 차트", 3),
-        "books": fetch_google_news_rss("추리소설 신간 OR 미스터리 소설 출간", 2),
-    }
+    sections = {}
+    sections["real_estate_nat"] = fetch_google_news_rss("부동산 정책 OR 아파트 대출 규제", 3)
+    time.sleep(2)
+    sections["real_estate_daegu"] = fetch_google_news_rss("대구 부동산 OR 대구 미분양 OR 대구 아파트", 2)
+    time.sleep(2)
+    sections["economy"] = fetch_google_news_rss("코스피 OR 나스닥 OR 기준금리 OR 환율", 3)
+    time.sleep(2)
+    sections["music"] = fetch_google_news_rss("아티스트 신보 OR 내한 공연 OR 음원 차트", 3)
+    time.sleep(2)
+    sections["books"] = fetch_google_news_rss("추리소설 신간 OR 미스터리 소설 출간", 2)
+
     extras = generate_daily_extras()
     html_body = build_html(sections, extras)
 
