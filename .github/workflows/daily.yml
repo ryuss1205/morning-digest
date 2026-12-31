@@ -2,9 +2,9 @@ name: Daily Morning Digest
 
 on:
   schedule:
-    # UTC 21:30 = 한국시간(KST) 다음날 오전 06:30 (일~목 UTC = 월~금 KST 평일)
-    - cron: '30 21 * * 0-4'
-  workflow_dispatch: # 수동 테스트 실행 버튼 활성화
+    # UTC 21:23 = 한국시간(KST) 다음날 오전 06:23 (월~금 평일)
+    - cron: '23 21 * * 0-4'
+  workflow_dispatch:
 
 permissions:
   contents: write
