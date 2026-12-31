@@ -1,152 +1,154 @@
-<!DOCTYPE html>
+def render_news_block(items, label_top="TOP ISSUE", label_sub="BRIEF", compact=False):
+    if not items:
+        return '<p style="color:#888; font-size:12px; margin:8px 0;">지난 24시간 내 신규 주요 기사 없음.</p>'
+    html = ""
+    for i, item in enumerate(items):
+        if i == 0 and not compact:
+            html += f'''
+            <div style="background:#FAF8F5; border-left:3px solid #8B2635; padding:14px 16px; margin:8px 0 14px 0;">
+              <div style="font-size:10px; font-weight:bold; letter-spacing:1px; color:#8B2635; margin-bottom:6px;">{label_top}</div>
+              <div style="font-size:17px; font-weight:bold; color:#111; line-height:1.45; font-family:'Georgia','Batang',serif;">
+                <a href="{item['link']}" target="_blank" style="color:#111; text-decoration:none;">{item['title']}</a>
+              </div>
+              <div style="font-size:11px; color:#666; margin-top:8px;">
+                {item['source']}  |  <a href="{item['link']}" target="_blank" style="color:#1A2B4C; font-weight:bold; text-decoration:underline;">기사 원문 →</a>
+              </div>
+            </div>'''
+        else:
+            html += f'''
+            <div style="padding:8px 0; border-bottom:1px solid #EAE6DF;">
+              <span style="font-size:10px; font-weight:bold; color:#1A2B4C; letter-spacing:0.5px;">[{label_sub}]</span>
+              <div style="font-size:13px; color:#222; line-height:1.45; margin-top:3px;">
+                <a href="{item['link']}" target="_blank" style="color:#222; text-decoration:none;">{item['title']}</a>
+              </div>
+              <div style="font-size:11px; color:#888; margin-top:2px;">{item['source']}</div>
+            </div>'''
+    return html
+
+
+def build_html(sections, extras):
+    jp_list = extras.get("japanese", [])
+    jp_cards = ""
+    for idx, row in enumerate(jp_list[:3], 1):
+        jp_cards += f'''
+        <td width="33.3%" valign="top" style="padding:0 6px;">
+          <div style="background:#FFFFFF; border:1px solid #1A2B4C; border-top:3px solid #8B2635; padding:12px 12px 14px 12px; min-height:110px;">
+            <div style="font-size:10px; font-weight:bold; color:#8B2635; letter-spacing:1px;">PHRASE 0{idx}</div>
+            <div style="font-size:15px; font-weight:bold; color:#111; margin:6px 0 3px 0; line-height:1.35;">{row.get('jp','')}</div>
+            <div style="font-size:12px; color:#1A2B4C; font-weight:bold; margin-bottom:6px;">({row.get('pron','')})</div>
+            <div style="font-size:12px; color:#333; border-top:1px dashed #D5D0C8; padding-top:6px;">{row.get('kr','')}</div>
+            <div style="font-size:11px; color:#666; margin-top:4px; line-height:1.35;">{row.get('tip','')}</div>
+          </div>
+        </td>'''
+
+    return f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>THE MORNING DIGEST - 2026. 12. 31 (목)</title>
+  <title>THE MORNING DIGEST - {TODAY_STR}</title>
 </head>
-<body style="margin:0; padding:0; background:#F2F3F5; font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif; color:#222;">
-  <div style="max-width:680px; margin:20px auto; background:#FFFFFF; border:1px solid #E0E0E0; padding:28px 24px;">
-    
-    <!-- Header -->
-    <div style="border-top:4px solid #1A2B4C; border-bottom:1px solid #1A2B4C; padding:14px 0; text-align:center; margin-bottom:24px;">
-      <div style="font-size:11px; letter-spacing:2px; color:#8B2635; font-weight:bold;">DAILY MAGAZINE BRIEFING</div>
-      <h1 style="margin:6px 0; font-size:28px; letter-spacing:1px; color:#1A2B4C;">THE MORNING DIGEST</h1>
-      <div style="font-size:13px; color:#555;">2026. 12. 31 (목) · <a href="https://ryuss1205.github.io/morning-digest/" target="_blank" style="color:#1A2B4C; font-weight:bold; text-decoration:underline;">웹 매거진으로 크게 보기</a></div>
-    </div>
+<body style="margin:0; padding:24px 0; background:#EFECE6; font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif; color:#1C1C1C;">
+  <table width="800" align="center" cellpadding="0" cellspacing="0" border="0" style="width:800px; margin:0 auto; background:#FFFFFF; border:1px solid #D8D2C8; padding:32px 36px;">
+    <tr>
+      <td>
 
-    <!-- Section 1: 부동산 -->
-    <div style="margin-bottom:26px;">
-      <div style="font-size:11px; color:#8B2635; font-weight:bold; letter-spacing:1px;">SECTION 01 · REAL ESTATE</div>
-      <h2 style="margin:2px 0 10px 0; font-size:18px; color:#1A2B4C; border-bottom:2px solid #1A2B4C; padding-bottom:4px;">부동산 정책 (전국)</h2>
-      
-            <div style="background:#F4F6F9; border-left:4px solid #1A2B4C; padding:12px 14px; margin:10px 0;">
-              <span style="display:inline-block; background:#8B2635; color:#fff; font-size:10px; font-weight:bold; padding:2px 6px; margin-bottom:6px;">TOP ISSUE · 중</span>
-              <div style="font-size:15px; font-weight:bold; color:#111; line-height:1.45;">
-                <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE5fN1IxSlV6Wk5NV2NqbjJTblc2WG5zSVU5T254aTlzUFZVTG4zeU9nWHBuX0JwSXdzQkp3eTJaYjVRLUZxcDdfSGRyU181LXpGeXA2YnVnb2xULWs?oc=5" target="_blank" style="color:#111; text-decoration:none;">정부는 규제 '그대로', 전문가는 "풀어야"…대출 완화 예상 '0명'</a>
+        <!-- MASTHEAD (잡지 표지 헤더) -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:4px solid #1A2B4C; border-bottom:1px solid #1A2B4C; margin-bottom:24px;">
+          <tr>
+            <td style="padding:10px 0 4px 0; font-size:11px; color:#8B2635; font-weight:bold; letter-spacing:2px;">
+              DAILY EDITORIAL BRIEFING
+            </td>
+            <td align="right" style="padding:10px 0 4px 0; font-size:11px; color:#555; letter-spacing:1px;">
+              {TODAY_STR}
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" align="center" style="padding:12px 0 16px 0;">
+              <div style="font-family:'Georgia','Times New Roman',serif; font-size:38px; font-weight:bold; letter-spacing:2px; color:#1A2B4C; line-height:1.1;">
+                THE MORNING DIGEST
               </div>
-              <div style="font-size:12px; color:#555; margin-top:4px;">뉴스1 · <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE5fN1IxSlV6Wk5NV2NqbjJTblc2WG5zSVU5T254aTlzUFZVTG4zeU9nWHBuX0JwSXdzQkp3eTJaYjVRLUZxcDdfSGRyU181LXpGeXA2YnVnb2xULWs?oc=5" target="_blank" style="color:#1A2B4C; font-weight:bold; text-decoration:underline;">기사 원문 보기 →</a></div>
-            </div>
-            <div style="padding:8px 4px; border-bottom:1px solid #EAEAEA;">
-              <span style="font-size:11px; font-weight:bold; color:#1A2B4C;">[BRIEF · 경]</span>
-              <a href="https://news.google.com/rss/articles/CBMibEFVX3lxTFBjRDhMVVpZVGM2YVRrZ2xaeWY5QVpqd1RkYWFIZmtsQVN4RERmSGRFc3VZcUV1cHV3c2xKWlJUZGNHV1VSRE9RMFNWbk9qSjQzOUVJNU5YODZPcHFqcGdCWFBsNkVuQWp5djdXVA?oc=5" target="_blank" style="font-size:14px; color:#222; text-decoration:none; margin-left:4px;">[2026 경제 결산 ⑤] 서울 아파트는 얼마나 올랐나…대한민국 부동산 시장의 두 얼굴</a>
-              <span style="font-size:11px; color:#777;"> (https://www.climatepol.com/)</span>
-            </div>
-            <div style="padding:8px 4px; border-bottom:1px solid #EAEAEA;">
-              <span style="font-size:11px; font-weight:bold; color:#1A2B4C;">[BRIEF · 경]</span>
-              <a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE11dFhqYVNqUHpxa0w5djNrcFFIclVVQjZPTXJUd05samZ2NmNXajlKSG1lYWZiU2xOaUMteXpHamFyU1hId2ZyTEJyVlRIUmxCUElvNWczakdEb1hDUm4xaDhqN2hzYjdWaGc?oc=5" target="_blank" style="font-size:14px; color:#222; text-decoration:none; margin-left:4px;">수도권 부동산 규제 장기화···비규제지역으로 수요 이동</a>
-              <span style="font-size:11px; color:#777;"> (뉴스웨이)</span>
-            </div>
-      <h3 style="margin:14px 0 6px 0; font-size:14px; color:#8B2635;">▶ 대구 지역 부동산 소식</h3>
-      
-            <div style="background:#F4F6F9; border-left:4px solid #1A2B4C; padding:12px 14px; margin:10px 0;">
-              <span style="display:inline-block; background:#8B2635; color:#fff; font-size:10px; font-weight:bold; padding:2px 6px; margin-bottom:6px;">DAEGU · 중</span>
-              <div style="font-size:15px; font-weight:bold; color:#111; line-height:1.45;">
-                <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE95ay1fc1ZKTVc3Y2ZRTHR5ajRCTUl5MnpnUDVTN3gxdnBDcVgwZ2dja3dJVmI0M3BfajExckd0dUI1eTZVRFpEaU9BelJndTA1R2ltcko1T19OMmxXMGNV?oc=5" target="_blank" style="color:#111; text-decoration:none;">대구 미분양 3821가구, 7.1%↑…'악성'은 5개월째 감소</a>
+              <div style="font-size:11px; color:#666; margin-top:8px; letter-spacing:1px;">
+                REAL ESTATE  ·  ECONOMY  ·  MUSIC  ·  JAPANESE  ·  MYSTERY
+                 |  <a href="{WEB_URL}" target="_blank" style="color:#8B2635; font-weight:bold; text-decoration:underline;">웹 매거진 보기</a>
               </div>
-              <div style="font-size:12px; color:#555; margin-top:4px;">뉴스1 · <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE95ay1fc1ZKTVc3Y2ZRTHR5ajRCTUl5MnpnUDVTN3gxdnBDcVgwZ2dja3dJVmI0M3BfajExckd0dUI1eTZVRFpEaU9BelJndTA1R2ltcko1T19OMmxXMGNV?oc=5" target="_blank" style="color:#1A2B4C; font-weight:bold; text-decoration:underline;">기사 원문 보기 →</a></div>
-            </div>
-            <div style="padding:8px 4px; border-bottom:1px solid #EAEAEA;">
-              <span style="font-size:11px; font-weight:bold; color:#1A2B4C;">[지역 · 경]</span>
-              <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE16ZGJjd1A0TndCSDhZQzBCZHE1T0c5Rmk2WUN5X1hDQ0V3STNUTGVldDhFT3JOUG5ZbkswZWVEMUFaeGpQdTlsNjFxSS1uaVpBZzliV3p3dTdvQQ?oc=5" target="_blank" style="font-size:14px; color:#222; text-decoration:none; margin-left:4px;">아파트 다 짓고도 '텅텅'…'악성 미분양' 2300가구 쌓인 곳</a>
-              <span style="font-size:11px; color:#777;"> (한국경제)</span>
-            </div>
-    </div>
+            </td>
+          </tr>
+        </table>
 
-    <!-- Section 2: 주식 & 경제 -->
-    <div style="margin-bottom:26px;">
-      <div style="font-size:11px; color:#8B2635; font-weight:bold; letter-spacing:1px;">SECTION 02 · STOCKS & ECONOMY</div>
-      <h2 style="margin:2px 0 10px 0; font-size:18px; color:#1A2B4C; border-bottom:2px solid #1A2B4C; padding-bottom:4px;">주식·경제 주요 동향</h2>
-      
-            <div style="background:#F4F6F9; border-left:4px solid #1A2B4C; padding:12px 14px; margin:10px 0;">
-              <span style="display:inline-block; background:#8B2635; color:#fff; font-size:10px; font-weight:bold; padding:2px 6px; margin-bottom:6px;">TOP ISSUE · 중</span>
-              <div style="font-size:15px; font-weight:bold; color:#111; line-height:1.45;">
-                <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBJcXRfdTBGdnhySFdUNXM2MU9KOFRVQWRMVUVZNV9qOXl0Vk54S1Q2QzExMG9jcmxqSmtGV2tuQklDakV2MFNudXJYSUJxekRXbTdtTDBtWk9qdw?oc=5" target="_blank" style="color:#111; text-decoration:none;">2027년 코스피 전망 4300~9000…AI 이익·금리가 가른다</a>
+        <!-- PAGE 01: 메인 2단 비대칭 스프레드 -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:2px solid #1A2B4C; padding-bottom:22px; margin-bottom:24px;">
+          <tr>
+            <!-- 좌측 메인 컬럼 (62%) -->
+            <td width="62%" valign="top" style="padding-right:24px; border-right:1px solid #E2DDD5;">
+              <div style="font-size:10px; font-weight:bold; color:#8B2635; letter-spacing:1.5px;">SECTION 01 · REAL ESTATE POLICY</div>
+              <h2 style="margin:2px 0 10px 0; font-size:19px; color:#1A2B4C; font-family:'Georgia','Batang',serif;">부동산 정책 (전국)</h2>
+              {render_news_block(sections['real_estate_nat'], "TOP ISSUE · 중", "BRIEF")}
+
+              <div style="margin-top:22px; font-size:10px; font-weight:bold; color:#8B2635; letter-spacing:1.5px;">SECTION 02 · STOCKS & ECONOMY</div>
+              <h2 style="margin:2px 0 10px 0; font-size:19px; color:#1A2B4C; font-family:'Georgia','Batang',serif;">주식·경제 주요 동향</h2>
+              {render_news_block(sections['economy'], "MARKET FOCUS", "BRIEF")}
+            </td>
+
+            <!-- 우측 사이드 컬럼 (38%) -->
+            <td width="38%" valign="top" style="padding-left:22px;">
+              <!-- 대구 부동산 브리프 -->
+              <div style="font-size:10px; font-weight:bold; color:#1A2B4C; letter-spacing:1.5px;">LOCAL FOCUS</div>
+              <h3 style="margin:2px 0 10px 0; font-size:16px; color:#8B2635; border-bottom:1px solid #8B2635; padding-bottom:4px;">대구 지역 부동산</h3>
+              {render_news_block(sections['real_estate_daegu'], "DAEGU", "지역", compact=True)}
+
+              <!-- 오늘의 경제 지식 1줄 (매거진 콜아웃 박스) -->
+              <div style="background:#1A2B4C; color:#FFFFFF; padding:16px; margin-top:22px;">
+                <div style="font-size:10px; font-weight:bold; letter-spacing:1.5px; color:#E8C547; margin-bottom:6px;">ECONOMIC NOTE</div>
+                <div style="font-size:15px; font-weight:bold; margin-bottom:6px; line-height:1.35;">{extras.get('econ_term','')}</div>
+                <div style="font-size:12px; color:#E5E9F0; line-height:1.5;">{extras.get('econ_desc','')}</div>
               </div>
-              <div style="font-size:12px; color:#555; margin-top:4px;">경북매일 · <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBJcXRfdTBGdnhySFdUNXM2MU9KOFRVQWRMVUVZNV9qOXl0Vk54S1Q2QzExMG9jcmxqSmtGV2tuQklDakV2MFNudXJYSUJxekRXbTdtTDBtWk9qdw?oc=5" target="_blank" style="color:#1A2B4C; font-weight:bold; text-decoration:underline;">기사 원문 보기 →</a></div>
-            </div>
-            <div style="padding:8px 4px; border-bottom:1px solid #EAEAEA;">
-              <span style="font-size:11px; font-weight:bold; color:#1A2B4C;">[BRIEF · 경]</span>
-              <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTFA1eWt5QndNZURha2dVRl9zRVVlUzJDVHRmV3R2cmRFa3VlTnlKazZDSXJneFdfSzl0Y1hGb1BmQjFEeHA4NzV2b2QtUElUS1FZMHdaTW9oWEhObEFKOXlPeUJNNVBIVmN3UXIzUGkxRWs0SE1zU3fSAXZBVV95cUxOVzh5LThod24wTG5UMWw5Nkt1Z2MzcjhXTjNDa1RtQ2xhdDJNS25xdDhBMVRkMXg5UVl4M2VqRHhHS2h0SHRLMk5ZUGp6bVc3ckhQdUFwOFdjVGdMQ2NHa3RONEtyb3pWNG9wZ2wwTHRzQWtSVDB3?oc=5" target="_blank" style="font-size:14px; color:#222; text-decoration:none; margin-left:4px;">코스피, 올해 5177로 마감‥연간 상승률 22.9%</a>
-              <span style="font-size:11px; color:#777;"> (MBC 뉴스)</span>
-            </div>
-            <div style="padding:8px 4px; border-bottom:1px solid #EAEAEA;">
-              <span style="font-size:11px; font-weight:bold; color:#1A2B4C;">[BRIEF · 경]</span>
-              <a href="https://news.google.com/rss/articles/CBMicEFVX3lxTFA5VlRRTkktRXNfdWg0UGg4VFJFaWFjSEREQUVXdTdGcGplYmFmcnlwRVlmTnlzSkVFVFZiYXRnY09VbDRtNEd6SDF3WXNyNlBjaUNhQ0N3dFMyLXdBamRxZGhVVE9qb01tUGdURFR1SHo?oc=5" target="_blank" style="font-size:14px; color:#222; text-decoration:none; margin-left:4px;">변수는 달러-원 환율…백화점 명품 소비 꺾였다</a>
-              <span style="font-size:11px; color:#777;"> (연합인포맥스)</span>
-            </div>
-      <div style="background:#FFF8F6; border:1px solid #F0D5D8; padding:10px 12px; margin-top:12px;">
-        <span style="font-size:11px; font-weight:bold; color:#8B2635;">오늘의 경제 지식 1줄</span>
-        <div style="font-size:14px; font-weight:bold; color:#1A2B4C; margin-top:3px;">기준금리 (Base Rate)</div>
-        <div style="font-size:13px; color:#333; margin-top:2px;">중앙은행이 시중은행과 거래할 때 적용하는 대표 금리로, 대출·예금 금리와 물가에 직접 영향을 주는 지표.</div>
-      </div>
-    </div>
+            </td>
+          </tr>
+        </table>
 
-    <!-- Section 3: 음악 & 아티스트 -->
-    <div style="margin-bottom:26px;">
-      <div style="font-size:11px; color:#8B2635; font-weight:bold; letter-spacing:1px;">SECTION 03 · MUSIC & ARTISTS</div>
-      <h2 style="margin:2px 0 10px 0; font-size:18px; color:#1A2B4C; border-bottom:2px solid #1A2B4C; padding-bottom:4px;">국내외 음악·아티스트 소식</h2>
-      
-            <div style="background:#F4F6F9; border-left:4px solid #1A2B4C; padding:12px 14px; margin:10px 0;">
-              <span style="display:inline-block; background:#8B2635; color:#fff; font-size:10px; font-weight:bold; padding:2px 6px; margin-bottom:6px;">FOCUS · 중</span>
-              <div style="font-size:15px; font-weight:bold; color:#111; line-height:1.45;">
-                <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE8tQTZIcHdSaWJ3ZWVyNDNKSnRMM0JJODdSMDlLb0g0NThTRC1rN0FnTzcyaDFNc1NDU0JvWWR6T19STHRLQVJlcWdTOFp5a1ZYLUZEaEY4R0w1Zw?oc=5" target="_blank" style="color:#111; text-decoration:none;">미리 준비하세요! 2027 '내한 아티스트' 공연 9</a>
-              </div>
-              <div style="font-size:12px; color:#555; margin-top:4px;">에스콰이어 코리아 · <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE8tQTZIcHdSaWJ3ZWVyNDNKSnRMM0JJODdSMDlLb0g0NThTRC1rN0FnTzcyaDFNc1NDU0JvWWR6T19STHRLQVJlcWdTOFp5a1ZYLUZEaEY4R0w1Zw?oc=5" target="_blank" style="color:#1A2B4C; font-weight:bold; text-decoration:underline;">기사 원문 보기 →</a></div>
-            </div>
-            <div style="padding:8px 4px; border-bottom:1px solid #EAEAEA;">
-              <span style="font-size:11px; font-weight:bold; color:#1A2B4C;">[BRIEF · 경]</span>
-              <a href="https://news.google.com/rss/articles/CBMic0FVX3lxTE9BV09QaW1MNWVoN1FucHVld2lYbk81SUhsWU96c1NTZXpYRnJQNHIxSUZGOU5ZRmdhelg1N3RxR1pUazBWUWNmM2VvY2VheVdSYjhOamgybEdDdTdkRDJfMzVkYU56bmV5RHEzbTlXXzhweVU?oc=5" target="_blank" style="font-size:14px; color:#222; text-decoration:none; margin-left:4px;">데뷔 13주년 BTS, 완전체 신보로 장기 흥행 이어가</a>
-              <span style="font-size:11px; color:#777;"> (스페셜타임스)</span>
-            </div>
-    </div>
+        <!-- PAGE 02: 컬처 2단 대칭 스프레드 -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:26px;">
+          <tr>
+            <td width="50%" valign="top" style="padding-right:18px; border-right:1px solid #E2DDD5;">
+              <div style="font-size:10px; font-weight:bold; color:#8B2635; letter-spacing:1.5px;">SECTION 03 · MUSIC & ARTISTS</div>
+              <h2 style="margin:2px 0 10px 0; font-size:18px; color:#1A2B4C; font-family:'Georgia','Batang',serif;">국내외 음악·아티스트</h2>
+              {render_news_block(sections['music'], "FOCUS", "BRIEF", compact=True)}
+            </td>
+            <td width="50%" valign="top" style="padding-left:18px;">
+              <div style="font-size:10px; font-weight:bold; color:#8B2635; letter-spacing:1.5px;">SECTION 05 · MYSTERY BOOKS</div>
+              <h2 style="margin:2px 0 10px 0; font-size:18px; color:#1A2B4C; font-family:'Georgia','Batang',serif;">추리소설·미스터리 신간</h2>
+              {render_news_block(sections['books'], "PICK", "신간", compact=True)}
+            </td>
+          </tr>
+        </table>
 
-    <!-- Section 4: 일본어 회화 3가지 -->
-    <div style="margin-bottom:26px;">
-      <div style="font-size:11px; color:#8B2635; font-weight:bold; letter-spacing:1px;">SECTION 04 · DAILY JAPANESE</div>
-      <h2 style="margin:2px 0 10px 0; font-size:18px; color:#1A2B4C; border-bottom:2px solid #1A2B4C; padding-bottom:4px;">오늘의 일본어 여행 회화 3가지</h2>
-      <table style="width:100%; border-collapse:collapse; border-top:1px solid #1A2B4C;">
-        
-        <tr>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB; font-weight:bold; color:#1A2B4C; text-align:center; width:36px;">01</td>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB;">
-            <div style="font-size:15px; font-weight:bold; color:#111;">おすすめは なんですか？</div>
-            <div style="font-size:12px; color:#8B2635; margin-top:2px;">(오스스메와 난데스카?)</div>
-          </td>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB; font-size:13px; color:#222;">추천 메뉴는 무엇인가요?</td>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB; font-size:12px; color:#555;">식당에서 고민될 때 만능 질문</td>
-        </tr>
-        <tr>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB; font-weight:bold; color:#1A2B4C; text-align:center; width:36px;">02</td>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB;">
-            <div style="font-size:15px; font-weight:bold; color:#111;">カードで できますか？</div>
-            <div style="font-size:12px; color:#8B2635; margin-top:2px;">(카-도데 데키마스카?)</div>
-          </td>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB; font-size:13px; color:#222;">카드 결제 되나요?</td>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB; font-size:12px; color:#555;">가타카나 カード(카드) + できますか</td>
-        </tr>
-        <tr>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB; font-weight:bold; color:#1A2B4C; text-align:center; width:36px;">03</td>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB;">
-            <div style="font-size:15px; font-weight:bold; color:#111;">えきは どこですか？</div>
-            <div style="font-size:12px; color:#8B2635; margin-top:2px;">(에키와 도코데스카?)</div>
-          </td>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB; font-size:13px; color:#222;">역은 어디인가요?</td>
-          <td style="padding:10px 8px; border-bottom:1px solid #E5E7EB; font-size:12px; color:#555;">기초 한자 駅(えき, 역) 스캔 연습</td>
-        </tr>
-      </table>
-    </div>
+        <!-- SECTION 04: 일본어 여행 회화 3등분 플래시카드 -->
+        <div style="background:#FAF8F5; border:1px solid #E2DDD5; padding:18px 14px 20px 14px;">
+          <div style="padding:0 6px 10px 6px;">
+            <span style="font-size:10px; font-weight:bold; color:#8B2635; letter-spacing:1.5px;">SECTION 04 · DAILY JAPANESE</span>
+            <h2 style="margin:2px 0 0 0; font-size:17px; color:#1A2B4C; font-family:'Georgia','Batang',serif;">오늘의 일본어 여행 회화 3가지</h2>
+          </div>
+          <table width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              {jp_cards}
+            </tr>
+          </table>
+        </div>
 
-    <!-- Section 5: 추리소설 신간 -->
-    <div style="margin-bottom:16px;">
-      <div style="font-size:11px; color:#8B2635; font-weight:bold; letter-spacing:1px;">SECTION 05 · MYSTERY BOOKS</div>
-      <h2 style="margin:2px 0 10px 0; font-size:18px; color:#1A2B4C; border-bottom:2px solid #1A2B4C; padding-bottom:4px;">추리소설·미스터리 신간 소식</h2>
-      <p style="color:#666; font-size:13px; margin:8px 0;">지난 24시간 내 신규 주요 기사 없음.</p>
-    </div>
+        <!-- FOOTER -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px; border-top:1px solid #1A2B4C;">
+          <tr>
+            <td style="padding-top:10px; font-size:11px; color:#777;">
+              THE MORNING DIGEST · 평일 오전 자동 발행 (광고 제외 / 개별 기사 원문 연결)
+            </td>
+            <td align="right" style="padding-top:10px; font-size:11px;">
+              <a href="{WEB_URL}" target="_blank" style="color:#1A2B4C; font-weight:bold; text-decoration:none;">ARCHIVE →</a>
+            </td>
+          </tr>
+        </table>
 
-    <div style="text-align:center; font-size:11px; color:#888; border-top:1px solid #DDD; padding-top:12px; margin-top:24px;">
-      THE MORNING DIGEST · 평일 오전 6시 30분 자동 발송 (광고 제외 / 개별 기사 원문 연결)
-    </div>
-  </div>
+      </td>
+    </tr>
+  </table>
 </body>
-</html>
+</html>'''
